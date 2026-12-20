@@ -4,33 +4,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>PROJECT: WILDLANDS 0.7</title>
+<title>PROJECT: WILDLANDS 0.8</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bb8a0;font-family:Arial,sans-serif;color:#fff}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none}
-#brand{position:absolute;top:12px;left:14px;padding:8px 11px;border-radius:8px;background:#101b17b8;font-size:11px;font-weight:800;letter-spacing:1.5px}
-#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 13px;background:#101b17b8;border:1px solid #ffffff30;border-radius:8px;font-size:12px;text-align:center;white-space:nowrap}
+#brand{position:absolute;top:12px;left:14px;padding:8px 11px;border-radius:8px;background:#101b17c9;font-size:11px;font-weight:800;letter-spacing:1.5px}
+#status{position:absolute;right:14px;top:12px;padding:8px 11px;border-radius:8px;background:#101b17c9;font-size:11px}
 #crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
-#status{position:absolute;right:14px;top:12px;padding:8px 11px;border-radius:8px;background:#101b17b8;font-size:11px}
-#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#09120fd9;padding:20px}
-#panel{max-width:420px;width:100%;padding:24px;border-radius:15px;border:1px solid #ffffff30;background:#17231e;text-align:center}
+#hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 13px;background:#101b17c9;border:1px solid #ffffff30;border-radius:8px;font-size:12px;text-align:center;white-space:nowrap}
+#fullscreen{position:absolute;right:14px;top:54px;pointer-events:auto;border:1px solid #ffffff45;border-radius:8px;background:#101b17c9;color:white;padding:9px 11px;font-weight:700;font-size:12px}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#09120fdc;padding:20px;z-index:5}
+#panel{max-width:430px;width:100%;padding:24px;border-radius:15px;border:1px solid #ffffff30;background:#17231e;text-align:center}
 #panel h1{letter-spacing:4px;margin:0 0 8px;font-size:30px}
 #panel p{color:#d4dfd2;line-height:1.5;font-size:14px}
 #panel button{border:0;border-radius:9px;background:#c6a66a;color:#172019;font-weight:800;padding:12px 20px;font-size:14px}
 .small{font-size:11px!important;color:#aebcaf!important}
+@media(max-width:600px){#hint{font-size:10px;bottom:10px;padding:8px}#brand,#status{font-size:9px}#fullscreen{top:48px}}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="brand">PROJECT: WILDLANDS · 0.7</div>
+ <div id="brand">PROJECT: WILDLANDS · 0.8</div>
  <div id="status">ESPADA: GUARDADA</div>
  <div id="crosshair"></div>
- <div id="hint">WASD mover · Mouse olhar · E sacar/guardar · Clique esquerdo atacar</div>
+ <button id="fullscreen">⛶ TELA CHEIA</button>
+ <div id="hint">WASD mover · Espaço pular · Mouse olhar · E espada · Clique atacar · Shift defender</div>
 </div>
 <div id="start"><div id="panel">
- <h1>WILDLANDS</h1><p>Uma nova versão começa aqui: exploração em primeira pessoa, cenário voxel simplificado e combate básico.</p>
- <p><b>WASD</b> para andar · <b>Mouse</b> para olhar<br><b>E</b> para sacar ou guardar a espada<br><b>Clique esquerdo</b> para atacar</p>
+ <h1>WILDLANDS</h1>
+ <p>Explore o mundo em primeira pessoa. Agora com salto, espada animada, escudo e tela cheia.</p>
+ <p><b>WASD</b> mover · <b>Espaço</b> pular · <b>Mouse</b> olhar<br><b>E</b> sacar/guardar · <b>Clique esquerdo</b> atacar<br><b>Shift</b> segurar escudo para defender</p>
  <button id="play">ENTRAR NO MUNDO</button>
  <p class="small">Clique no jogo para capturar o mouse. Pressione ESC para liberar.</p>
  </div></div>
@@ -57,18 +61,14 @@ const materials={
  leaf1:new THREE.MeshLambertMaterial({color:0x477044}),
  leaf2:new THREE.MeshLambertMaterial({color:0x63864c}),
  stone:new THREE.MeshLambertMaterial({color:0x858b83}),
- stoneDark:new THREE.MeshLambertMaterial({color:0x626d68}),
- wood:new THREE.MeshLambertMaterial({color:0x89633e}),
+ stoneDark:new THREE.MeshLambertMaterial({color:0x626d68})
 };
-
 const ground=new THREE.Mesh(new THREE.BoxGeometry(180,.5,180),materials.grass);
 ground.position.set(0,-.3,-38);scene.add(ground);
-
 for(let i=0;i<22;i++){
  const b=new THREE.Mesh(new THREE.BoxGeometry(3.2,.08,3.6),materials.dirt);
  b.position.set(Math.sin(i*.32)*1.7,-.015,5-i*4.2);scene.add(b);
 }
-
 function blockTree(x,z,s=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);
  const trunk=new THREE.Mesh(new THREE.BoxGeometry(.65,2.3,.65),materials.bark);trunk.position.y=1.15;g.add(trunk);
@@ -80,7 +80,6 @@ for(let i=0;i<74;i++){
  const side=Math.random()<.5?-1:1;
  blockTree(side*(5+Math.random()*22),8-Math.random()*90,.75+Math.random()*.55);
 }
-
 for(let i=0;i<16;i++){
  const rock=new THREE.Mesh(new THREE.BoxGeometry(1+Math.random()*1.5,.6+Math.random()*.8,1+Math.random()),i%2?materials.stone:materials.stoneDark);
  rock.position.set((Math.random()-.5)*34,.05,-12-Math.random()*65);scene.add(rock);
@@ -91,14 +90,19 @@ for(const x of [-1.5,1.5]){
 }
 const top=new THREE.Mesh(new THREE.BoxGeometry(4.2,.8,1),materials.stoneDark);top.position.y=3.55;ruin.add(top);scene.add(ruin);
 
+// Jogador, câmera e controles
 const player=new THREE.Object3D();player.position.set(0,0,7);scene.add(player);player.add(camera);camera.position.set(0,1.68,0);
 let yaw=0,pitch=0,locked=false;
 const keys=Object.create(null);
+let verticalVelocity=0,onGround=true;
+const gravity=19,jumpPower=7.1;
 document.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='e'&&!e.repeat)toggleSword();
+ const k=e.key.toLowerCase();keys[k]=true;
+ if(k===' '){e.preventDefault();if(onGround){verticalVelocity=jumpPower;onGround=false;}}
+ if(k==='e'&&!e.repeat)toggleSword();
 });
 document.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
 document.addEventListener('mousemove',e=>{
  if(!locked)return;
@@ -107,45 +111,74 @@ document.addEventListener('mousemove',e=>{
  pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);
  player.rotation.y=yaw;camera.rotation.x=pitch;
 });
+
+// Braço e espada na mão direita
+const weaponRig=new THREE.Group();weaponRig.position.set(.38,-.34,-.62);camera.add(weaponRig);
+const skin=new THREE.MeshLambertMaterial({color:0xc9946c});
+const sleeve=new THREE.MeshLambertMaterial({color:0x465b43});
+const steel=new THREE.MeshLambertMaterial({color:0xc6d0d2});
+const steelDark=new THREE.MeshLambertMaterial({color:0x65747a});
+const gold=new THREE.MeshLambertMaterial({color:0xc5a45d});
+const leather=new THREE.MeshLambertMaterial({color:0x503321});
+const forearm=new THREE.Mesh(new THREE.BoxGeometry(.17,.18,.42),sleeve);forearm.position.set(0,-.02,.14);weaponRig.add(forearm);
+const hand=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.16),skin);hand.position.set(0,.005,-.08);weaponRig.add(hand);
+
+const sword=new THREE.Group();sword.position.set(0,.02,-.17);weaponRig.add(sword);
+const blade=new THREE.Mesh(new THREE.BoxGeometry(.085,.82,.075),steel);blade.position.y=.52;sword.add(blade);
+const fuller=new THREE.Mesh(new THREE.BoxGeometry(.018,.68,.079),steelDark);fuller.position.set(0,.52,.04);sword.add(fuller);
+const tip=new THREE.Mesh(new THREE.ConeGeometry(.061,.18,4),steel);tip.position.y=1.02;tip.rotation.y=Math.PI/4;sword.add(tip);
+const guard=new THREE.Mesh(new THREE.BoxGeometry(.38,.075,.12),gold);guard.position.y=.08;sword.add(guard);
+const grip=new THREE.Mesh(new THREE.BoxGeometry(.105,.34,.11),leather);grip.position.y=-.13;sword.add(grip);
+const pommel=new THREE.Mesh(new THREE.BoxGeometry(.15,.12,.14),gold);pommel.position.y=-.34;sword.add(pommel);
+sword.rotation.z=-.12;
+
+// Escudo no braço esquerdo
+const shieldRig=new THREE.Group();shieldRig.position.set(-.43,-.35,-.58);camera.add(shieldRig);
+const shieldArm=new THREE.Mesh(new THREE.BoxGeometry(.17,.18,.38),sleeve);shieldArm.position.set(0,-.03,.16);shieldRig.add(shieldArm);
+const shieldHand=new THREE.Mesh(new THREE.BoxGeometry(.15,.14,.15),skin);shieldHand.position.set(0,0,-.07);shieldRig.add(shieldHand);
+const shield=new THREE.Group();shield.position.set(0,.02,-.2);shield.rotation.z=-.08;shieldRig.add(shield);
+const shieldMat=new THREE.MeshLambertMaterial({color:0x765239});
+const shieldMetal=new THREE.MeshLambertMaterial({color:0xb99a5b});
+const shieldFace=new THREE.Mesh(new THREE.BoxGeometry(.58,.76,.12),shieldMat);shield.add(shieldFace);
+const shieldTop=new THREE.Mesh(new THREE.BoxGeometry(.46,.16,.14),shieldMetal);shieldTop.position.y=.43;shield.add(shieldTop);
+const shieldBoss=new THREE.Mesh(new THREE.BoxGeometry(.18,.2,.1),shieldMetal);shieldBoss.position.z=-.09;shield.add(shieldBoss);
+const shieldStripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.62,.025),shieldMetal);shieldStripe.position.z=-.075;shield.add(shieldStripe);
+shieldRig.visible=false;
+
+let swordEquipped=false,drawStart=-1,attackStart=-1,blocking=false;
+const drawDuration=.48,attackDuration=.52;
+weaponRig.visible=false;
+function toggleSword(){
+ if(swordEquipped){swordEquipped=false;drawStart=performance.now();weaponRig.visible=true;}
+ else{swordEquipped=true;drawStart=performance.now();weaponRig.visible=true;}
+ document.getElementById('status').textContent=swordEquipped?'ESPADA: EQUIPADA':'ESPADA: GUARDADA';
+}
+function attack(){
+ if(!swordEquipped||attackStart>=0||blocking)return;
+ attackStart=performance.now();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Shift'&&!e.repeat){blocking=true;shieldRig.visible=true;}
+});
+document.addEventListener('keyup',e=>{
+ if(e.key==='Shift'){blocking=false;shieldRig.visible=false;}
+});
 renderer.domElement.addEventListener('click',()=>{
  if(!locked)renderer.domElement.requestPointerLock?.();
  else attack();
 });
-
-const weaponRig=new THREE.Group();weaponRig.position.set(.38,-.34,-.62);camera.add(weaponRig);
-const skin=new THREE.MeshLambertMaterial({color:0xc9946c});
-const sleeve=new THREE.MeshLambertMaterial({color:0x465b43});
-const steel=new THREE.MeshLambertMaterial({color:0xb9c4c8});
-const steelDark=new THREE.MeshLambertMaterial({color:0x65747a});
-const gold=new THREE.MeshLambertMaterial({color:0xb8954f});
-const leather=new THREE.MeshLambertMaterial({color:0x503321});
-
-const forearm=new THREE.Mesh(new THREE.BoxGeometry(.17,.18,.42),sleeve);forearm.position.set(0,-.02,.14);weaponRig.add(forearm);
-const hand=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.16),skin);hand.position.set(0,.005,-.08);weaponRig.add(hand);
-
-const sword=new THREE.Group();sword.position.set(0,.12,-.18);weaponRig.add(sword);
-const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,.78),steel);blade.position.z=-.49;sword.add(blade);
-const edge=new THREE.Mesh(new THREE.BoxGeometry(.018,.085,.76),steelDark);edge.position.set(.046,0,-.49);sword.add(edge);
-const guard=new THREE.Mesh(new THREE.BoxGeometry(.34,.075,.11),gold);guard.position.z=-.08;sword.add(guard);
-const grip=new THREE.Mesh(new THREE.BoxGeometry(.095,.095,.32),leather);grip.position.z=.12;sword.add(grip);
-const pommel=new THREE.Mesh(new THREE.BoxGeometry(.14,.13,.12),gold);pommel.position.z=.31;sword.add(pommel);
-sword.rotation.x=-.12;
-let swordEquipped=false,attackStart=-1,attackDuration=.34;
-weaponRig.visible=false;
-function toggleSword(){
- swordEquipped=!swordEquipped;
- weaponRig.visible=swordEquipped;
- document.getElementById('status').textContent=swordEquipped?'ESPADA: EQUIPADA':'ESPADA: GUARDADA';
-}
-function attack(){
- if(!swordEquipped||attackStart>=0)return;
- attackStart=performance.now();
-}
+document.getElementById('fullscreen').addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch(e){document.getElementById('fullscreen').textContent='Tela cheia indisponível';}
+});
+document.addEventListener('fullscreenchange',()=>{
+ document.getElementById('fullscreen').textContent=document.fullscreenElement?'⛶ SAIR DA TELA CHEIA':'⛶ TELA CHEIA';
+});
 
 let mouseSway=0,mouseSwayTarget=0,walkTime=0;
-document.addEventListener('mousemove',e=>{
- if(locked)mouseSwayTarget=THREE.MathUtils.clamp(-e.movementX*.002,-.12,.12);
-});
+document.addEventListener('mousemove',e=>{if(locked)mouseSwayTarget=THREE.MathUtils.clamp(-e.movementX*.002,-.12,.12);});
 let previous=performance.now();
 function animate(now){
  requestAnimationFrame(animate);
@@ -157,32 +190,64 @@ function animate(now){
   const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion);
   const right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);
   const dir=fwd.multiplyScalar(forward).add(right.multiplyScalar(side)).normalize();
-  player.position.addScaledVector(dir,4.2*dt);
-  walkTime+=dt*9;
+  player.position.addScaledVector(dir,4.2*dt);walkTime+=dt*9;
  }
+ // Gravidade e salto
+ verticalVelocity-=gravity*dt;
+ player.position.y+=verticalVelocity*dt;
+ if(player.position.y<=0){player.position.y=0;verticalVelocity=0;onGround=true;}
  player.position.x=THREE.MathUtils.clamp(player.position.x,-35,35);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-88,12);
  camera.position.y=1.68+(moving?Math.sin(walkTime)*.035:0);
 
  mouseSway=THREE.MathUtils.lerp(mouseSway,mouseSwayTarget,.18);
  mouseSwayTarget=THREE.MathUtils.lerp(mouseSwayTarget,0,.12);
- if(swordEquipped){
-  weaponRig.position.x=.38+mouseSway;
-  weaponRig.position.y=-.34+(moving?Math.sin(walkTime*2)*.018:0);
-  weaponRig.rotation.z=-mouseSway*.8;
-  if(attackStart>=0){
-   const p=(now-attackStart)/(attackDuration*1000);
-   if(p>=1)attackStart=-1;
-   else{
-    const swing=Math.sin(p*Math.PI);
-    sword.rotation.y=-.12+Math.sin(p*Math.PI)*1.35;
-    sword.rotation.x=-.12-swing*.42;
-    weaponRig.position.x=.38+mouseSway-swing*.12;
-   }
+ const bob=moving?Math.sin(walkTime*2)*.018:0;
+
+ // Animação suave de saque/guardar
+ if(drawStart>=0){
+  const p=Math.min((now-drawStart)/(drawDuration*1000),1);
+  const ease=1-Math.pow(1-p,3);
+  if(swordEquipped){
+   weaponRig.position.set(.38+mouseSway,-.34+bob+(.42*(1-ease)),-.62+.18*(1-ease));
+   weaponRig.rotation.z=-.55*(1-ease);
+   sword.rotation.z=-.12-.75*(1-ease);
   }else{
-   sword.rotation.y=THREE.MathUtils.lerp(sword.rotation.y,-.12,.18);
-   sword.rotation.x=THREE.MathUtils.lerp(sword.rotation.x,-.12,.18);
+   weaponRig.position.set(.38+mouseSway,-.34+bob-.42*ease,-.62+.18*ease);
+   weaponRig.rotation.z=-.55*ease;
+   sword.rotation.z=-.12-.75*ease;
   }
+  if(p>=1){drawStart=-1;if(!swordEquipped)weaponRig.visible=false;weaponRig.rotation.set(0,0,0);weaponRig.position.set(.38,-.34,-.62);sword.rotation.set(0,0,-.12);}
+ }else if(swordEquipped){
+  weaponRig.position.set(.38+mouseSway,-.34+bob,-.62);
+  weaponRig.rotation.z=-mouseSway*.8;
+ }else{
+  weaponRig.position.set(.38,-.34,-.62);
+ }
+
+ // Golpe com arco lateral e recuperação
+ if(attackStart>=0){
+  const p=(now-attackStart)/(attackDuration*1000);
+  if(p>=1){attackStart=-1;sword.rotation.set(0,0,-.12);}
+  else{
+   const swing=Math.sin(p*Math.PI);
+   sword.rotation.z=-.12+Math.sin(p*Math.PI*2)*.95;
+   sword.rotation.x=-.18-swing*.65;
+   sword.position.x=Math.sin(p*Math.PI)*.16;
+   sword.position.y=.02-swing*.08;
+  }
+ }else if(drawStart<0){
+  sword.rotation.x=THREE.MathUtils.lerp(sword.rotation.x,0,.2);
+  sword.rotation.z=THREE.MathUtils.lerp(sword.rotation.z,-.12,.2);
+  sword.position.x=THREE.MathUtils.lerp(sword.position.x,0,.2);
+  sword.position.y=THREE.MathUtils.lerp(sword.position.y,.02,.2);
+ }
+ if(blocking){
+  shieldRig.position.set(-.34,-.24+bob,-.53);
+  shieldRig.rotation.y=-.18;
+ }else{
+  shieldRig.position.set(-.43,-.35+bob,-.58);
+  shieldRig.rotation.y=0;
  }
  renderer.render(scene,camera);
 }
